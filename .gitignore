@@ -1,0 +1,5 @@
+.DS_Store
+# Godot
+.godot/
+*.import.tmp
+export/
