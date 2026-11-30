@@ -22,6 +22,7 @@ func setup(map: CellGrid, start_cell: Vector2i, start_facing: int) -> void:
 	_yaw = CellGrid.facing_yaw(facing)
 	position = _cell_position(cell)
 	rotation.y = deg_to_rad(_yaw)
+	camera.keep_aspect = Camera3D.KEEP_WIDTH # makes `fov` the side-to-side angle
 	camera.fov = GameSettings.FIELD_OF_VIEW
 
 

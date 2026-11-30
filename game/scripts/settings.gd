@@ -5,14 +5,21 @@ class_name GameSettings
 ## Width and depth of one grid cell.
 const CELL_SIZE := 2.0
 
+## Shape of the screen and of each panel: width divided by height (16:9).
+## The window size in project.godot should match it.
+const ASPECT := 16.0 / 9.0
+
 ## Height of each panel. Panels stand on the floor (height 0).
-const PANEL_HEIGHT := 2.0
+## Panels have the same shape as the screen, so the panel in front of the camera fills it.
+const PANEL_HEIGHT := CELL_SIZE / ASPECT
 
-## Height of the camera above the floor.
-const CAMERA_HEIGHT := 1.0
+## Height of the camera above the floor: the middle of the panels.
+const CAMERA_HEIGHT := PANEL_HEIGHT / 2.0
 
-## Vertical field of view: how much of the scene the camera takes in, top to bottom.
-const FIELD_OF_VIEW := 75.0
+## Field of view, side to side: how much of the scene the camera takes in.
+## The panel in front of the camera is half a cell away and one cell wide, so at 90°
+## it fills the screen from edge to edge.
+const FIELD_OF_VIEW := 90.0
 
 ## How long one step forward or back takes.
 const STEP_TIME := 0.35
