@@ -1,12 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/panels.gd" id="2_panels"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/mushrooms.gd" id="4_mushrooms"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/floor.gd" id="6_floor"]
 
 [sub_resource type="Environment" id="Environment_bg"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.4
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -14,11 +20,23 @@ script = ExtResource("1_main")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bg")
 
+[node name="Floor" type="Node3D" parent="."]
+script = ExtResource("6_floor")
+
 [node name="Panels" type="Node3D" parent="."]
 script = ExtResource("2_panels")
+
+[node name="Mushrooms" type="Node3D" parent="."]
+script = ExtResource("4_mushrooms")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 4, 0)
 
 [node name="Player" type="Node3D" parent="."]
 script = ExtResource("3_player")
 
 [node name="Camera3D" type="Camera3D" parent="Player"]
 current = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
