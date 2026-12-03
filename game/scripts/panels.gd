@@ -17,6 +17,9 @@ func build(grid: CellGrid) -> void:
 				var panel := MeshInstance3D.new()
 				panel.name = "Panel_%d_%d_%s" % [x, y, "NESW"[dir]]
 				panel.mesh = mesh
+				panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Skip drawing panels once every corner is past the fade distance.
+				panel.visibility_range_end = GameSettings.FADE_END + GameSettings.CELL_SIZE * 0.6
 				var step: Vector2i = CellGrid.STEP[dir]
 				var centre := Vector3(x, 0, y) * GameSettings.CELL_SIZE
 				var offset := Vector3(step.x, 0, step.y) * GameSettings.CELL_SIZE / 2.0

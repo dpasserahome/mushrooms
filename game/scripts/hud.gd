@@ -1,7 +1,8 @@
 extends CanvasLayer
-## Small overlay in the lower-left corner with two toggle buttons:
+## Small overlay in the lower-left corner with three toggle buttons:
 ## - show or hide the textures on the cell walls
 ## - show or hide the rendered polygon count and frames per second (FPS)
+## - show or hide the camera's grid position (X, Y)
 
 signal wall_textures_toggled(shown: bool)
 
@@ -10,8 +11,13 @@ const FONT_SIZE := 12
 
 var _wall_button: Button
 var _stats_button: Button
+var _position_button: Button
+var _readout_row: HBoxContainer
 var _stats_panel: PanelContainer
 var _stats_label: Label
+var _position_panel: PanelContainer
+var _position_label: Label
+var _grid_position := Vector2i.ZERO
 var _icon_off: ImageTexture
 var _icon_on: ImageTexture
 
@@ -20,8 +26,10 @@ func _ready() -> void:
 	_icon_off = _make_dot_icon(false)
 	_icon_on = _make_dot_icon(true)
 	_build_ui()
+	set_grid_position(_grid_position)
 	set_wall_textures_visible(GameSettings.WALL_TEXTURES_DEFAULT)
 	set_stats_visible(GameSettings.SHOW_STATS_DEFAULT)
+	set_grid_position_visible(GameSettings.SHOW_GRID_POSITION_DEFAULT)
 
 
 func _process(_delta: float) -> void:
@@ -33,11 +41,13 @@ func _process(_delta: float) -> void:
 	_stats_label.text = "FPS: %s   Polygons: %s" % [fps_text, _format_number(polygons)]
 
 
-## Returns how many 3D polygons (triangles) were drawn in the latest frame.
+## Returns how many 3D polygons (triangles) were drawn in the latest frame
+## (camera view plus any shadow passes).
 func get_rendered_polygons() -> int:
-	return get_viewport().get_render_info(
-		Viewport.RENDER_INFO_TYPE_VISIBLE,
-		Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME
+	var vp := get_viewport()
+	return (
+		vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+		+ vp.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
 	)
 
 
@@ -51,6 +61,20 @@ func set_stats_visible(shown: bool) -> void:
 	_stats_button.set_pressed_no_signal(shown)
 	_stats_button.icon = _icon_on if shown else _icon_off
 	_stats_panel.visible = shown
+	_update_readout_row_visibility()
+
+
+func set_grid_position(cell: Vector2i) -> void:
+	_grid_position = cell
+	if _position_label != null:
+		_position_label.text = "Grid (X,Y): %d, %d" % [_grid_position.x, _grid_position.y]
+
+
+func set_grid_position_visible(shown: bool) -> void:
+	_position_button.set_pressed_no_signal(shown)
+	_position_button.icon = _icon_on if shown else _icon_off
+	_position_panel.visible = shown
+	_update_readout_row_visibility()
 
 
 func _build_ui() -> void:
@@ -64,22 +88,21 @@ func _build_ui() -> void:
 	box.add_theme_constant_override("separation", 6)
 	add_child(box)
 
-	_stats_panel = PanelContainer.new()
-	_stats_panel.name = "StatsPanel"
-	_stats_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_stats_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stats_panel.add_theme_stylebox_override(
-		"panel",
-		_make_box_style(Color(0.05, 0.05, 0.07, 0.55), Color(1.0, 1.0, 1.0, 0.14), 8, 4)
-	)
-	box.add_child(_stats_panel)
+	_readout_row = HBoxContainer.new()
+	_readout_row.name = "ReadoutRow"
+	_readout_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_readout_row.add_theme_constant_override("separation", 6)
+	box.add_child(_readout_row)
 
-	_stats_label = Label.new()
-	_stats_label.name = "StatsLabel"
-	_stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stats_label.add_theme_font_size_override("font_size", FONT_SIZE)
-	_stats_label.add_theme_color_override("font_color", Color(0.88, 0.88, 0.90, 0.9))
-	_stats_panel.add_child(_stats_label)
+	var stats_parts := _make_readout_panel("StatsPanel", "StatsLabel")
+	_stats_panel = stats_parts[0]
+	_stats_label = stats_parts[1]
+	_readout_row.add_child(_stats_panel)
+
+	var position_parts := _make_readout_panel("GridPositionPanel", "GridPositionLabel")
+	_position_panel = position_parts[0]
+	_position_label = position_parts[1]
+	_readout_row.add_child(_position_panel)
 
 	var row := HBoxContainer.new()
 	row.name = "ToggleRow"
@@ -96,6 +119,30 @@ func _build_ui() -> void:
 	_stats_button.name = "StatsToggle"
 	_stats_button.toggled.connect(_on_stats_toggled)
 	row.add_child(_stats_button)
+
+	_position_button = _make_toggle_button("Grid position")
+	_position_button.name = "GridPositionToggle"
+	_position_button.toggled.connect(_on_position_toggled)
+	row.add_child(_position_button)
+
+
+func _make_readout_panel(panel_name: String, label_name: String) -> Array:
+	var panel := PanelContainer.new()
+	panel.name = panel_name
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override(
+		"panel",
+		_make_box_style(Color(0.05, 0.05, 0.07, 0.55), Color(1.0, 1.0, 1.0, 0.14), 8, 4)
+	)
+
+	var label := Label.new()
+	label.name = label_name
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	label.add_theme_color_override("font_color", Color(0.88, 0.88, 0.90, 0.9))
+	panel.add_child(label)
+	return [panel, label]
 
 
 func _make_toggle_button(label: String) -> Button:
@@ -167,6 +214,17 @@ func _on_wall_toggled(shown: bool) -> void:
 func _on_stats_toggled(shown: bool) -> void:
 	_stats_button.icon = _icon_on if shown else _icon_off
 	_stats_panel.visible = shown
+	_update_readout_row_visibility()
+
+
+func _on_position_toggled(shown: bool) -> void:
+	_position_button.icon = _icon_on if shown else _icon_off
+	_position_panel.visible = shown
+	_update_readout_row_visibility()
+
+
+func _update_readout_row_visibility() -> void:
+	_readout_row.visible = _stats_panel.visible or _position_panel.visible
 
 
 func _format_number(value: int) -> String:

@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://78nu11nio88b"
-path="res://.godot/imported/mushroom_03_1.png-ee84fc5c6c57deccb322d60b1a197717.ctex"
+uid="uid://4yw4i7ew16b"
+path="res://.godot/imported/fence_01_2.png-271e298db1367379aa322e35f4502313.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b839178023cbed5d5c3f7820b7dcda76"
+"md5": "aa68b19351474f0f43f473d557670c9e"
 }
 
 [deps]
 
-source_file="res://models/mushroom_03_1.png"
-dest_files=["res://.godot/imported/mushroom_03_1.png-ee84fc5c6c57deccb322d60b1a197717.ctex"]
+source_file="res://art/walls/fence_01_2.png"
+dest_files=["res://.godot/imported/fence_01_2.png-271e298db1367379aa322e35f4502313.ctex"]
 
 [params]
 

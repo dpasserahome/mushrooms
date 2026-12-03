@@ -2,6 +2,7 @@ extends Node3D
 ## The player's viewpoint. Steps one cell forward or back and turns 90° at a time.
 ## Every move is animated. Key presses during a move are ignored.
 
+signal cell_changed(cell: Vector2i)
 signal move_finished
 
 var grid: CellGrid
@@ -24,6 +25,7 @@ func setup(map: CellGrid, start_cell: Vector2i, start_facing: int) -> void:
 	rotation.y = deg_to_rad(_yaw)
 	camera.keep_aspect = Camera3D.KEEP_WIDTH # makes `fov` the side-to-side angle
 	camera.fov = GameSettings.FIELD_OF_VIEW
+	cell_changed.emit(cell)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -44,6 +46,7 @@ func _step(dir: int) -> void:
 	if grid.is_blocked(cell, dir):
 		return
 	cell += CellGrid.STEP[dir]
+	cell_changed.emit(cell)
 	_animate("position", _cell_position(cell), GameSettings.STEP_TIME)
 
 

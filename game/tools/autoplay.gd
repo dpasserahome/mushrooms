@@ -17,6 +17,7 @@ const MOVES := [
 	["step_back", 0.5],
 	["turn_left", 0.5],
 	["turn_left", 0.5],
+	["step_forward", 0.5],
 	["step_forward", 0.5], # facing west at the map edge, so it should be blocked
 	["turn_left", 0.5],
 	["step_forward", 0.5],
@@ -28,6 +29,7 @@ const MOVES := [
 const CAPTURE_EVERY := 3
 
 var player: Node3D
+var hud: CanvasLayer
 var _capture_dir := ""
 var _frame := 0
 
@@ -37,6 +39,10 @@ func _ready() -> void:
 		if arg.begins_with("--capture="):
 			_capture_dir = arg.trim_prefix("--capture=")
 			DirAccess.make_dir_recursive_absolute(_capture_dir)
+		elif arg == "--show-stats" and hud != null:
+			hud.set_stats_visible(true)
+		elif arg == "--show-grid-position" and hud != null:
+			hud.set_grid_position_visible(true)
 	_run()
 
 

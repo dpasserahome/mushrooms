@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dulklrt0ibgfk"
-path="res://.godot/imported/mushroom_01_1.png-8ede79f8e5761f11fc542925e32f5ea6.ctex"
+uid="uid://xleqru3nvdw3"
+path="res://.godot/imported/playhouse_2.png-127d56c35c8d10d25c33e3426923d32d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "831f7517a2967e75182cf01efb47bbd3"
+"md5": "3e921acdd2ef2af86550df39e34a2c07"
 }
 
 [deps]
 
-source_file="res://models/mushroom_01_1.png"
-dest_files=["res://.godot/imported/mushroom_01_1.png-8ede79f8e5761f11fc542925e32f5ea6.ctex"]
+source_file="res://art/furniture/playhouse_2.png"
+dest_files=["res://.godot/imported/playhouse_2.png-127d56c35c8d10d25c33e3426923d32d.ctex"]
 
 [params]
 

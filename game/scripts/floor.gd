@@ -9,8 +9,16 @@ func build(grid: CellGrid) -> void:
 	for child in get_children():
 		child.queue_free()
 
-	var width := grid.width * GameSettings.CELL_SIZE
-	var depth := grid.height * GameSettings.CELL_SIZE
+	# Tuck the floor slightly under the three fenced sides so no dark crack shows at the base,
+	# while keeping the open end flush with the grid edge.
+	var wall_pad := GameSettings.FENCE_WALL_OFFSET + 0.08
+	var pad_west := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.WEST else wall_pad
+	var pad_east := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.EAST else wall_pad
+	var pad_north := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.NORTH else wall_pad
+	var pad_south := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.SOUTH else wall_pad
+
+	var width := grid.width * GameSettings.CELL_SIZE + pad_west + pad_east
+	var depth := grid.height * GameSettings.CELL_SIZE + pad_north + pad_south
 
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(width, depth)
@@ -20,9 +28,9 @@ func build(grid: CellGrid) -> void:
 	mesh.name = "FloorSurface"
 	mesh.mesh = plane
 	mesh.position = Vector3(
-		(grid.width - 1) * 0.5 * GameSettings.CELL_SIZE,
+		(grid.width - 1) * 0.5 * GameSettings.CELL_SIZE + (pad_east - pad_west) * 0.5,
 		0.0,
-		(grid.height - 1) * 0.5 * GameSettings.CELL_SIZE
+		(grid.height - 1) * 0.5 * GameSettings.CELL_SIZE + (pad_south - pad_north) * 0.5
 	)
 	add_child(mesh)
 

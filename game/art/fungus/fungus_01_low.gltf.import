@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqlkhcyobvil5"
-path="res://.godot/imported/mushroom_02.glb-92be0650cd6f9abbcd543ae59abd0720.scn"
+uid="uid://b77q6apa3ceg0"
+path="res://.godot/imported/fungus_01_low.gltf-ff2febc1061f730fbe1392c0771953b0.scn"
 
 [deps]
 
-source_file="res://models/mushroom_02.glb"
-dest_files=["res://.godot/imported/mushroom_02.glb-92be0650cd6f9abbcd543ae59abd0720.scn"]
+source_file="res://art/fungus/fungus_01_low.gltf"
+dest_files=["res://.godot/imported/fungus_01_low.gltf-ff2febc1061f730fbe1392c0771953b0.scn"]
 
 [params]
 

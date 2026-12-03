@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dga381ijmnjt4"
-path="res://.godot/imported/mushroom_02_0.jpg-1f15fa14193425de62532933a2914ed2.ctex"
+uid="uid://csxbq8wx2pon8"
+path="res://.godot/imported/fungus_01_1.png-e37a9e304050570053fb2e81dd1809f7.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "9666366e1c9a2d2cf056930e4703907e"
 }
 
 [deps]
 
-source_file="res://models/mushroom_02_0.jpg"
-dest_files=["res://.godot/imported/mushroom_02_0.jpg-1f15fa14193425de62532933a2914ed2.ctex"]
+source_file="res://art/fungus/fungus_01_1.png"
+dest_files=["res://.godot/imported/fungus_01_1.png-e37a9e304050570053fb2e81dd1809f7.ctex"]
 
 [params]
 
