@@ -28,9 +28,11 @@ func build(grid: CellGrid) -> void:
 	var lift := -bounds.position.y * scale_y - GameSettings.FENCE_GROUND_SINK
 
 	for dir in [CellGrid.NORTH, CellGrid.EAST, CellGrid.SOUTH, CellGrid.WEST]:
-		if dir == GameSettings.FENCE_OPEN_SIDE:
-			continue
 		var cells := _edge_cells(grid, dir)
+		if dir == GameSettings.FENCE_OPEN_SIDE:
+			cells = cells.filter(func(c: Vector2i) -> bool: return c in GameSettings.FENCE_OPEN_SIDE_CELLS)
+			if cells.is_empty():
+				continue
 		var step: Vector2i = CellGrid.STEP[dir]
 		var outward := Vector3(step.x, 0.0, step.y)
 		var yaw := deg_to_rad(CellGrid.facing_yaw(dir))

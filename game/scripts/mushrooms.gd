@@ -9,10 +9,14 @@ func build(grid: CellGrid, exclusions: Array[Dictionary] = []) -> void:
 		child.queue_free()
 
 	var excluded_radius := {}
+	var excluded_rects: Array[Rect2] = []
 	for entry: Dictionary in exclusions:
-		var cell: Vector2i = entry["cell"]
-		var radius: float = entry["radius"]
-		excluded_radius[cell] = maxf(excluded_radius.get(cell, 0.0), radius)
+		if entry.has("cell"):
+			var cell: Vector2i = entry["cell"]
+			var radius: float = entry["radius"]
+			excluded_radius[cell] = maxf(excluded_radius.get(cell, 0.0), radius)
+		elif entry.has("rect"):
+			excluded_rects.append(entry["rect"])
 
 	var catalog: Array[Dictionary] = []
 	for config: Dictionary in GameSettings.MUSHROOM_TYPES:
@@ -47,12 +51,12 @@ func build(grid: CellGrid, exclusions: Array[Dictionary] = []) -> void:
 				var base_scale: float = entry["base_scale"]
 				var count := rng.randi_range(entry["min_count"], entry["max_count"])
 				for i in count:
-					var spot := _free_spot(rng, half, placed, keep_out)
+					var spot := _free_spot(rng, half, placed, keep_out, centre, excluded_rects)
 					var scale_factor := base_scale * rng.randf_range(
 						entry["scale_min"], entry["scale_max"]
 					)
 					var yaw := rng.randf_range(0.0, TAU)
-					if keep_out > 0.0 and spot.length() < keep_out:
+					if _is_excluded(spot, keep_out, centre, excluded_rects):
 						continue
 					placed.append(spot)
 					# The model's centre is in its middle. Raise it so its base sits on the floor.
@@ -91,14 +95,19 @@ func _use_faded_materials(mushroom: Node3D, faded: Dictionary) -> void:
 
 
 ## Picks a random spot in the cell, trying a few times to keep clear of mushrooms already placed
-## and any furniture footprint centred in the cell.
+## and any furniture or structure footprints.
 func _free_spot(
-	rng: RandomNumberGenerator, half: float, placed: Array[Vector2], keep_out: float = 0.0
+	rng: RandomNumberGenerator,
+	half: float,
+	placed: Array[Vector2],
+	keep_out: float = 0.0,
+	centre: Vector3 = Vector3.ZERO,
+	excluded_rects: Array[Rect2] = []
 ) -> Vector2:
 	var spot := Vector2.ZERO
 	for attempt in 20:
 		spot = Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
-		if keep_out > 0.0 and spot.length() < keep_out:
+		if _is_excluded(spot, keep_out, centre, excluded_rects):
 			continue
 		var clear := true
 		for other in placed:
@@ -108,6 +117,19 @@ func _free_spot(
 		if clear:
 			break
 	return spot
+
+
+func _is_excluded(
+	spot: Vector2, keep_out: float, centre: Vector3, excluded_rects: Array[Rect2]
+) -> bool:
+	if keep_out > 0.0 and spot.length() < keep_out:
+		return true
+	if not excluded_rects.is_empty():
+		var world_xz := Vector2(centre.x + spot.x, centre.z + spot.y)
+		for rect: Rect2 in excluded_rects:
+			if rect.has_point(world_xz):
+				return true
+	return false
 
 
 ## The box that holds the whole model, at its original size.

@@ -14,6 +14,8 @@ const START_FACING := GameSettings.FENCE_OPEN_SIDE
 @onready var panels: Node3D = $Panels
 @onready var mushrooms: Node3D = $Mushrooms
 @onready var furniture: Node3D = $Furniture
+@onready var structures: Node3D = $Structures
+@onready var spores: Node3D = $Spores
 @onready var player: Node3D = $Player
 @onready var hud: CanvasLayer = $Hud
 
@@ -25,7 +27,12 @@ func _ready() -> void:
 	walls.build(grid)
 	panels.build(grid)
 	furniture.build(grid)
-	mushrooms.build(grid, furniture.footprints)
+	structures.build(grid)
+	var exclusions: Array[Dictionary] = []
+	exclusions.append_array(furniture.footprints)
+	exclusions.append_array(structures.footprints)
+	mushrooms.build(grid, exclusions)
+	spores.build(grid)
 	player.cell_changed.connect(hud.set_grid_position)
 	player.setup(grid, START_CELL, START_FACING)
 

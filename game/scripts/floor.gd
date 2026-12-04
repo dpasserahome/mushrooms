@@ -9,13 +9,13 @@ func build(grid: CellGrid) -> void:
 	for child in get_children():
 		child.queue_free()
 
-	# Tuck the floor slightly under the three fenced sides so no dark crack shows at the base,
-	# while keeping the open end flush with the grid edge.
+	# Tuck the floor slightly under fenced edges so no dark crack shows at the base.
 	var wall_pad := GameSettings.FENCE_WALL_OFFSET + 0.08
-	var pad_west := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.WEST else wall_pad
-	var pad_east := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.EAST else wall_pad
-	var pad_north := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.NORTH else wall_pad
-	var pad_south := 0.0 if GameSettings.FENCE_OPEN_SIDE == CellGrid.SOUTH else wall_pad
+	var open_has_fence := not GameSettings.FENCE_OPEN_SIDE_CELLS.is_empty()
+	var pad_west := wall_pad if (open_has_fence or GameSettings.FENCE_OPEN_SIDE != CellGrid.WEST) else 0.0
+	var pad_east := wall_pad if (open_has_fence or GameSettings.FENCE_OPEN_SIDE != CellGrid.EAST) else 0.0
+	var pad_north := wall_pad if (open_has_fence or GameSettings.FENCE_OPEN_SIDE != CellGrid.NORTH) else 0.0
+	var pad_south := wall_pad if (open_has_fence or GameSettings.FENCE_OPEN_SIDE != CellGrid.SOUTH) else 0.0
 
 	var width := grid.width * GameSettings.CELL_SIZE + pad_west + pad_east
 	var depth := grid.height * GameSettings.CELL_SIZE + pad_north + pad_south

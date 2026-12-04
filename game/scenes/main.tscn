@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/panels.gd" id="2_panels"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/floor.gd" id="6_floor"]
 [ext_resource type="Script" path="res://scripts/walls.gd" id="7_walls"]
 [ext_resource type="Script" path="res://scripts/furniture.gd" id="8_furniture"]
+[ext_resource type="Script" path="res://scripts/spores.gd" id="9_spores"]
+[ext_resource type="Script" path="res://scripts/structures.gd" id="10_structures"]
 
 [sub_resource type="Environment" id="Environment_bg"]
 background_mode = 1
@@ -36,6 +38,12 @@ script = ExtResource("4_mushrooms")
 
 [node name="Furniture" type="Node3D" parent="."]
 script = ExtResource("8_furniture")
+
+[node name="Structures" type="Node3D" parent="."]
+script = ExtResource("10_structures")
+
+[node name="Spores" type="Node3D" parent="."]
+script = ExtResource("9_spores")
 
 [node name="Light" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 4, 0)

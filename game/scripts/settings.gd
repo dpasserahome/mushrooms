@@ -127,6 +127,12 @@ const FENCE_MODEL := "res://art/walls/fence_01.glb"
 ## The other three sides are fenced.
 const FENCE_OPEN_SIDE := CellGrid.NORTH
 
+## Cells along FENCE_OPEN_SIDE that still get a fence section (for example,
+## to close the gap between the house and the east fence).
+const FENCE_OPEN_SIDE_CELLS: Array[Vector2i] = [
+	Vector2i(3, 0),
+]
+
 ## Extra width beyond one cell, in metres, so adjacent end posts overlap cleanly
 ## and corners meet without leaving a gap.
 const FENCE_WIDTH_OVERLAP := 0.14
@@ -219,3 +225,62 @@ const MOON_SHADOW_NORMAL_BIAS := 1.0
 ## Cool night-sky ambient fill so shadowed sides stay readable in blue gloom while interiors stay dark.
 const AMBIENT_LIGHT_COLOR := Color(0.32, 0.44, 0.66, 1.0)
 const AMBIENT_LIGHT_ENERGY := 0.25
+
+## Ground-level spore cloud originating at the open edge (FENCE_OPEN_SIDE) and tapering off halfway across.
+## How far across the grid the main spore blanket reaches (0.5 = halfway to the opposite edge).
+const SPORE_REACH_FRACTION := 0.54
+## Nominal height of the main spore blanket above the floor, in metres (~0.1 m, around mushroom height).
+const SPORE_HEIGHT := 0.10
+## Earthy rust-red palette (sRGB): deep iron-oxide rust in dense clusters, dusty terracotta at wispy edges.
+const SPORE_COLOR_CORE := Color(0.42, 0.11, 0.075, 1.0)
+const SPORE_COLOR_EDGE := Color(0.72, 0.26, 0.14, 1.0)
+## Slow, languid inward drift speed of the spores away from the open edge, in metres per second.
+const SPORE_DRIFT_SPEED := 0.095
+## Number of thin floor-hugging powdery layers and their per-layer strength.
+const SPORE_BLANKET_LAYERS := 5
+const SPORE_BLANKET_OPACITY := 0.28
+## Rolling low powdery puffs that give the blanket 3D volume and curl around mushrooms.
+const SPORE_PUFF_COUNT := 340
+const SPORE_PUFF_SIZE := Vector2(0.66, 0.19)
+const SPORE_PUFF_OPACITY := 0.68
+const SPORE_PUFF_LIFETIME := 26.0
+const SPORE_PUFF_SOFT_DEPTH := 0.045
+## Tiny floating spore specks suspended inside the 0.1 m blanket.
+const SPORE_SPECK_COUNT := 760
+const SPORE_SPECK_SIZE := 0.015
+const SPORE_SPECK_OPACITY := 0.90
+const SPORE_SPECK_LIFETIME := 24.0
+## Stray organic specks that drift slightly higher above the blanket and a little farther inward.
+const SPORE_STRAY_COUNT := 150
+const SPORE_STRAY_MAX_HEIGHT := 0.25
+const SPORE_STRAY_REACH_FRACTION := 0.68
+const SPORE_STRAY_SIZE := 0.014
+const SPORE_STRAY_OPACITY := 0.82
+const SPORE_STRAY_LIFETIME := 28.0
+## Seconds to pre-run particles on startup so the spore blanket is already settled on frame 1.
+const SPORE_PREPROCESS := 28.0
+## Starting number for spore cloud noise patterns.
+const SPORE_SEED := 1
+
+## 3D house placed at the open (fenceless) edge of the grid.
+## Later, placement will come from the map file.
+const HOUSE_MODEL := "res://art/structures/house_low.glb"
+## Target overall width of the house model in metres (scaled evenly on all axes).
+const HOUSE_WIDTH := 7.6
+## Model-space Z coordinate of the house's facing porch edge that aligns with the grid edge.
+## Geometry beyond this value (+Z) is the front stairs extending into the grid.
+const HOUSE_FACING_EDGE_Z := 0.66
+## Extra shift inward (+, into the grid) or outward (-, back from the grid) in metres.
+const HOUSE_DEPTH_OFFSET := 0.0
+## Shift along the open edge in metres (0 centres on the grid; -1 aligns the stairs with column 1).
+const HOUSE_LATERAL_OFFSET := -1.0
+## How far the base of the house sinks into the floor, in metres, to prevent gaps.
+const HOUSE_GROUND_SINK := 0.02
+## Overall brightness multiplier for the house model.
+const HOUSE_BRIGHTNESS := 1.0
+## Whether grid cells occupied by the protruding stairs block player movement.
+const HOUSE_BLOCKS_STAIR_CELLS := true
+## Half-width of the protruding stairs as a share of total house width (used for cell blocking and mushroom clearance).
+const HOUSE_STAIR_HALF_WIDTH_FRACTION := 0.12
+## Extra clearance around the protruding stairs footprint, in metres, so mushrooms don't clip into it.
+const HOUSE_MUSHROOM_CLEARANCE := 0.12
