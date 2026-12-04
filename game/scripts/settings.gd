@@ -2,6 +2,30 @@ class_name GameSettings
 ## All tunable values for the prototype, kept in one place.
 ## Distances are in metres. Times are in seconds. Angles are in degrees.
 
+# ==============================================================================
+# DEBUG: FLOOR & FENCE DECAY GRADIENT
+# Quickly adjust where clean grass/fence turns into rot approaching the house.
+# ==============================================================================
+
+## Where the transition from clean to affected starts along the north-south axis
+## (0.0 = north / house edge, 1.0 = south fence edge). 0.90 starts almost at the south edge.
+const DECAY_GRADIENT_START := 0.85
+
+## How long the transition lasts as a share of the north-south grid length (0.25 = 25%).
+## Full rot begins at DECAY_GRADIENT_START - DECAY_GRADIENT_LENGTH.
+const DECAY_GRADIENT_LENGTH := 0.25
+
+## Rotation of the dividing line in degrees (0 = straight east-west; + or - tilts diagonally).
+const DECAY_GRADIENT_ANGLE_DEG := 10.0
+
+## How strongly the dividing line curves and breaks into uneven patches (0 = straight line).
+const DECAY_GRADIENT_WIGGLE := 0.16
+
+## Size in metres of the sweeping bends and lobes along the dividing line.
+const DECAY_GRADIENT_WIGGLE_SCALE := 3.0
+
+# ==============================================================================
+
 ## Width and depth of one grid cell.
 const CELL_SIZE := 2.0
 
@@ -14,7 +38,7 @@ const ASPECT := 16.0 / 9.0
 const PANEL_HEIGHT := CELL_SIZE / ASPECT
 
 ## Height of the camera above the floor: the middle of the panels.
-const CAMERA_HEIGHT := PANEL_HEIGHT / 2.0
+const CAMERA_HEIGHT := PANEL_HEIGHT / 1.5
 
 ## Field of view, side to side: how much of the scene the camera takes in.
 ## The panel in front of the camera is half a cell away and one cell wide, so at 90°
@@ -120,8 +144,58 @@ const FLOOR_BRIGHTNESS := 1.2
 ## Starting number for random floor patch choices and rotations.
 const FLOOR_SEED := 1
 
-## 3D fence model placed along the outer sides of the grid.
+## Grass photo covering the south end of the yard, away from the house.
+## The rot floor fades in over this grass as it approaches the house (FENCE_OPEN_SIDE).
+const FLOOR_GRASS_TEXTURE := "res://art/floor/grass_01.jpeg"
+
+## Distance between centres of overlapping hexagonal grass patches, in metres.
+const FLOOR_GRASS_PATCH_SIZE := 0.62
+
+## How much of the square grass photo each patch uses (radius from centre, max 0.48).
+const FLOOR_GRASS_UV_RADIUS := 0.38
+
+## Overall brightness multiplier for the grass photo under moonlight.
+const FLOOR_GRASS_BRIGHTNESS := 0.72
+
+## How strongly fine blotches and raised texture detail break up the floor cross-fade.
+const FLOOR_ROT_DETAIL_STRENGTH := 0.26
+
+## How strongly grass dulls and browns along the creeping rot edge before rot covers it.
+const FLOOR_ROT_BLIGHT_STRENGTH := 0.55
+
+## 3D fence models placed along the outer sides of the grid.
+## FENCE_MODEL is the rotted, fungus-covered fence near the house;
+## FENCE_CLEAN_MODEL is the normal wooden fence toward the opposite (south) end.
+## Sections inside the clean or transition zones automatically use FENCE_CLEAN_MODEL
+## and cross-fade the rotted textures along the shared DECAY_GRADIENT_* line above.
 const FENCE_MODEL := "res://art/walls/fence_01.glb"
+const FENCE_CLEAN_MODEL := "res://art/walls/fence_01_clean.glb"
+
+## Brightness multiplier for the clean wooden fence under moonlight (darker than raw daylight wood).
+const FENCE_CLEAN_BRIGHTNESS := 0.80
+
+## Subtle physical imperfection baked into clean fence sections so planks and rails
+## are not geometrically perfect clones (all distances in metres).
+const FENCE_PLANK_COUNT := 12
+const FENCE_PLANK_DEPTH_JITTER := 0.009
+const FENCE_PLANK_BOW := 0.011
+const FENCE_PLANK_TWIST := 0.005
+const FENCE_RAIL_SAG := 0.016
+const FENCE_POST_HEIGHT_JITTER := 0.022
+const FENCE_POST_LEAN := 0.016
+
+## Natural outdoor weathering on clean planks (variation per board, sun-silvering, ground dirt).
+const FENCE_CLEAN_PLANK_TONE_VAR := 0.16
+const FENCE_CLEAN_WEATHER_STRENGTH := 0.36
+const FENCE_CLEAN_DIRT_STRENGTH := 0.42
+
+## Plank-by-plank rot & creeping tendrils settings.
+## PLANK_ROT_JUMP lets rot leap unevenly from board to board instead of a straight fade.
+const FENCE_PLANK_ROT_JUMP := 0.13
+const FENCE_TENDRIL_STRENGTH := 0.82
+const FENCE_ROT_AGE_STRENGTH := 0.72
+const FENCE_ROT_STAIN_STRENGTH := 0.55
+const FENCE_ROT_SPORE_STRENGTH := 0.45
 
 ## Which outer side of the grid is left open (no fence wall).
 ## The other three sides are fenced.
@@ -192,7 +266,7 @@ const FENCE_BACK_SIDE := (FENCE_OPEN_SIDE + 2) % 4
 const FURNITURE_ITEMS := [
 	{
 		"name": "Playhouse",
-		"model": "res://art/furniture/playhouse.glb",
+		"model": "res://art/furniture/playhouse_0_b.glb",
 		"cell": Vector2i(2, 2),
 		"height": 1.05,
 		"facing": CellGrid.WEST,
