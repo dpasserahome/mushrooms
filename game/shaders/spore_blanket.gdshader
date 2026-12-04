@@ -14,6 +14,8 @@ uniform float drift_speed = 0.22;
 uniform float fade_start = 2.0;
 uniform float fade_end = 8.0;
 uniform float seed = 1.0;
+uniform vec3 glow_color : source_color = vec3(0.78, 0.16, 0.17);
+uniform float glow_strength = 0.42;
 
 varying vec3 local_pos;
 
@@ -99,6 +101,9 @@ void fragment() {
 	vec3 col = mix(color_core, color_edge, edge_mix);
 	ALBEDO = col;
 	BACKLIGHT = col * 0.35;
+	float glow_pulse = 0.88 + 0.12 * sin(t * 0.21 + p.x * 0.55 - p.y * 0.35 + layer_fraction * 1.7);
+	float glow_mask = mix(0.55, 1.15, clamp(density, 0.0, 1.0)) * glow_pulse * dist_fade;
+	EMISSION = glow_color * glow_strength * glow_mask;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	ALPHA = alpha;

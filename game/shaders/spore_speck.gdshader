@@ -15,6 +15,8 @@ uniform float fade_end = 8.0;
 uniform vec3 origin_world = vec3(3.0, 0.0, -1.0);
 uniform vec3 inward_dir = vec3(0.0, 0.0, 1.0);
 uniform vec3 side_dir = vec3(1.0, 0.0, 0.0);
+uniform vec3 glow_color : source_color = vec3(0.78, 0.16, 0.17);
+uniform float glow_strength = 0.65;
 
 varying float speck_seed;
 varying vec3 world_pos;
@@ -86,6 +88,8 @@ void fragment() {
 	vec3 col = mix(color_core, color_edge, 0.35 + 0.65 * tone) * (1.05 + 0.25 * tumble);
 	ALBEDO = col;
 	BACKLIGHT = col * 0.45;
+	float glow_mask = (0.70 + 0.45 * tumble) * dist_fade;
+	EMISSION = glow_color * glow_strength * glow_mask;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	ALPHA = clamp(alpha, 0.0, 0.96);

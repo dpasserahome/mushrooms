@@ -513,7 +513,7 @@ func _make_material(
 	mat.set_shader_parameter("rot_age_strength", GameSettings.FENCE_ROT_AGE_STRENGTH)
 	mat.set_shader_parameter("rot_stain_strength", GameSettings.FENCE_ROT_STAIN_STRENGTH)
 	mat.set_shader_parameter("rot_spore_strength", GameSettings.FENCE_ROT_SPORE_STRENGTH)
-	mat.set_shader_parameter("spore_color", GameSettings.SPORE_COLOR_CORE)
+	mat.set_shader_parameter("spore_color", GameSettings.spore_palette()["core"])
 	mat.set_shader_parameter("fade_start", GameSettings.FADE_START)
 	mat.set_shader_parameter("fade_end", GameSettings.FADE_END)
 	mat.set_shader_parameter("seed", float(GameSettings.FENCE_SEED))

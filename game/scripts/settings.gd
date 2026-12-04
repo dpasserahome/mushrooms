@@ -25,6 +25,16 @@ const DECAY_GRADIENT_WIGGLE := 0.16
 const DECAY_GRADIENT_WIGGLE_SCALE := 3.0
 
 # ==============================================================================
+# DEBUG: SPORE MIST COLOR & GLOW
+# Quickly switch the spore mist color preset or adjust its glow brightness.
+# Presets: "rust_red", "sickly_green", "yellow_ochre"
+# Glow: 0.0 = off, 1.0 = default, 2.0 = twice as bright (accepts any number >= 0.0).
+# ==============================================================================
+
+const SPORE_COLOR_PRESET := "yellow_ochre"
+const SPORE_GLOW_STRENGTH := 1.25
+
+# ==============================================================================
 
 ## Width and depth of one grid cell.
 const CELL_SIZE := 2.0
@@ -305,9 +315,35 @@ const AMBIENT_LIGHT_ENERGY := 0.25
 const SPORE_REACH_FRACTION := 0.54
 ## Nominal height of the main spore blanket above the floor, in metres (~0.1 m, around mushroom height).
 const SPORE_HEIGHT := 0.10
-## Earthy rust-red palette (sRGB): deep iron-oxide rust in dense clusters, dusty terracotta at wispy edges.
-const SPORE_COLOR_CORE := Color(0.42, 0.11, 0.075, 1.0)
-const SPORE_COLOR_EDGE := Color(0.72, 0.26, 0.14, 1.0)
+## Spore mist color presets (sRGB): core (dense patches), edge (wispy outer dust),
+## glow (self-emission inside the cloud), and light (ambient underglow cast on nearby surfaces).
+## Pick one via SPORE_COLOR_PRESET in the debug block at the top of this file.
+const SPORE_COLOR_PALETTES := {
+	"rust_red": {
+		"core": Color(0.42, 0.11, 0.075, 1.0),
+		"edge": Color(0.72, 0.26, 0.14, 1.0),
+		"glow": Color(0.78, 0.16, 0.17, 1.0),
+		"light": Color(0.84, 0.17, 0.18, 1.0),
+	},
+	"sickly_green": {
+		"core": Color(0.18, 0.27, 0.10, 1.0),
+		"edge": Color(0.42, 0.54, 0.20, 1.0),
+		"glow": Color(0.36, 0.56, 0.15, 1.0),
+		"light": Color(0.42, 0.62, 0.17, 1.0),
+	},
+	"yellow_ochre": {
+		"core": Color(0.34, 0.26, 0.09, 1.0),
+		"edge": Color(0.64, 0.52, 0.19, 1.0),
+		"glow": Color(0.58, 0.46, 0.14, 1.0),
+		"light": Color(0.66, 0.52, 0.16, 1.0),
+	},
+}
+
+
+static func spore_palette(preset: String = SPORE_COLOR_PRESET) -> Dictionary:
+	if SPORE_COLOR_PALETTES.has(preset):
+		return SPORE_COLOR_PALETTES[preset]
+	return SPORE_COLOR_PALETTES["rust_red"]
 ## Slow, languid inward drift speed of the spores away from the open edge, in metres per second.
 const SPORE_DRIFT_SPEED := 0.095
 ## Number of thin floor-hugging powdery layers and their per-layer strength.
@@ -335,6 +371,57 @@ const SPORE_STRAY_LIFETIME := 28.0
 const SPORE_PREPROCESS := 28.0
 ## Starting number for spore cloud noise patterns.
 const SPORE_SEED := 1
+## Soft self-glow strength inside the spore mist (all scaled by SPORE_GLOW_STRENGTH at top).
+const SPORE_BLANKET_GLOW := 0.42
+const SPORE_PUFF_GLOW := 0.50
+const SPORE_SPECK_GLOW := 0.65
+## Subtle ground-hugging ambient light cast by the mist onto nearby floor, mushrooms, and porch base.
+const SPORE_GLOW_LIGHT_COUNT := 4
+const SPORE_GLOW_LIGHT_ENERGY := 0.20
+const SPORE_GLOW_LIGHT_RANGE := 2.8
+const SPORE_GLOW_LIGHT_ATTENUATION := 1.4
+const SPORE_GLOW_LIGHT_HEIGHT := 0.24
+const SPORE_GLOW_LIGHT_SPECULAR := 0.06
+
+## Spore mist emerging from the open front door, spreading organically onto the porch deck,
+## and cascading down the front stairs into the ground-level spore blanket.
+## All local offsets are in metres relative to the house anchor (HOUSE_LATERAL_OFFSET).
+const SPORE_DOOR_CENTER_X_OFFSET := -0.14
+const SPORE_DOOR_HALF_WIDTH := 0.30
+const SPORE_DOOR_INNER_Z := -1.48
+const SPORE_DOOR_WALL_Z := -1.14
+const SPORE_DECK_HEIGHT := 0.71
+const SPORE_DECK_FRONT_Z := 0.15
+## How far sideways (half-width from the door centre) the mist spreads organically across the porch deck.
+const SPORE_DECK_SPREAD_HALF_WIDTH := 1.78
+## Inner stair opening relative to HOUSE_LATERAL_OFFSET (between the left and right stair rails).
+const SPORE_STAIR_MIN_X_OFFSET := -0.60
+const SPORE_STAIR_MAX_X_OFFSET := 0.62
+const SPORE_STAIR_END_Z := 1.30
+## Draped veil layers on the porch deck and stairs.
+const SPORE_CASCADE_LAYERS := 5
+const SPORE_CASCADE_HEIGHT := 0.09
+const SPORE_DOOR_RISE_HEIGHT := 0.15
+const SPORE_CASCADE_OPACITY := 0.22
+const SPORE_CASCADE_DRIFT_SPEED := 0.14
+## Rolling 3D puffs emerging from the open door, fanning slightly onto the deck, and tumbling down the stairs.
+const SPORE_DOOR_PUFF_COUNT := 45
+const SPORE_DECK_PUFF_COUNT := 55
+const SPORE_STAIR_PUFF_COUNT := 55
+const SPORE_CASCADE_PUFF_SIZE := Vector2(0.54, 0.15)
+const SPORE_CASCADE_PUFF_OPACITY := 0.46
+const SPORE_CASCADE_PUFF_LIFETIME := 16.0
+const SPORE_CASCADE_PUFF_SOFT_DEPTH := 0.050
+## Glowing spore specks drifting out of the open door, across the deck, and down the stairs.
+const SPORE_CASCADE_SPECK_COUNT := 180
+const SPORE_CASCADE_SPECK_SIZE := 0.015
+const SPORE_CASCADE_SPECK_OPACITY := 0.85
+const SPORE_CASCADE_SPECK_LIFETIME := 16.0
+## Soft sickly-red glow lights inside the doorway threshold and over the upper stairs (scaled by SPORE_GLOW_STRENGTH).
+const SPORE_DOOR_GLOW_ENERGY := 0.18
+const SPORE_DOOR_GLOW_RANGE := 2.6
+const SPORE_STAIR_GLOW_ENERGY := 0.13
+const SPORE_STAIR_GLOW_RANGE := 2.0
 
 ## 3D house placed at the open (fenceless) edge of the grid.
 ## Later, placement will come from the map file.
